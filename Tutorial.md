@@ -7,7 +7,7 @@ Our project will implement a REST API using serverless and Java. It will be base
 ### The serverless file
 First, we need to create a ``serverless.yml`` file. This file will contain useful information for our API, and in our case : the definition of endpoints and their mapping to Java classes.
 We won't enter in the details of the file itself - it is described on the Serverless web site. The important part for us is the ``functions`` section:
-```
+```yaml
 service: user-api
 
 provider:
@@ -61,3 +61,104 @@ All this information is going to be read by the serverless emulation to route re
 > It's important to note that the serverless file must be named serverless.yml (all in uppercase). Any other name will not be recognized.
 
 ### The pom file
+The first part pom.xml to build this project is here:
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.agileandmore</groupId>
+    <artifactId>user-api</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>user-api</name>
+    
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- compile & runtime dependencies -->
+        <dependency>
+            <groupId>com.agileandmore</groupId>
+            <artifactId>com.agileandmore.slsruntime</artifactId>
+            <version>1.0</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-lambda-java-core</artifactId>
+            <version>1.2.0</version>
+            <scope>compile</scope>
+        </dependency>
+        
+        <!-- test dependencies -->
+        <dependency>
+            <groupId>com.agileandmore</groupId>
+            <artifactId>com.agileandmore.slsemulator</artifactId>
+            <version>1.0</version>
+            <scope>test</scope>
+        </dependency>
+```
+In the pom file, 2 dependencies are required:
+* ``com.agileandmore.slsemulator``. This contains the emulator itself.
+* ``com.agileandmore.slsruntime``. This very small package contains a few classes used both for tests and at runtime.
+In addition to these dependencies, you'll need ``aws-lambda-java-core`` as you wish to create Java lambdas ;-)
+
+Here's the second part of the pom file:
+```xml
+ <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.15.0</version>
+            <scope>test</scope>
+        </dependency>
+        
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>4.2.0</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- Using the Apache Maven Shade plugin to package the jar "This plugin 
+            provides the capability to package the artifact in an uber-jar, including 
+            its dependencies and to shade - i.e. rename - the packages of some of the 
+            dependencies." Link: https://maven.apache.org/plugins/maven-shade-plugin/ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.0.0</version>
+                <configuration>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <minimizeJar>false</minimizeJar>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+We use junit to write our test cases and rest-assured to exchange with our API. We also configure the maven shade plugin to create a fat jar that can be deployed on AWS Lambda.
+
+This is a minimal, working setup.
