@@ -18,6 +18,22 @@ Assuming your serverless project is written in Java and is based on Maven (this 
 * setup your tests to use the emulator
 * and you're good to go!
 
+The libraries are hosted on maven central. You will need to add these dependencies:
+```
+<dependencies>
+    <dependency>
+        <groupId>com.agileandmore</groupId>
+        <artifactId>com.agileandmore.slsruntime</artifactId>
+        <version>1.0</version>
+    </dependency>
+    <dependency>
+        <groupId>com.agileandmore</groupId>
+        <artifactId>com.agileandmore.slsemulator</artifactId>
+        <version>1.0</version>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+```
 # The Tutorial
 TBD
 
