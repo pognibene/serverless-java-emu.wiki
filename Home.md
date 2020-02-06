@@ -35,7 +35,7 @@ The libraries are hosted on maven central. You will need to add these dependenci
 </dependencies>
 ```
 # The Tutorial
-TBD
+You can find a complete tutorial by going to the [Tutorial page](Tutorial)
 
 # Reference code
 You can find a complete, working example in the sub folder example-serverless.
