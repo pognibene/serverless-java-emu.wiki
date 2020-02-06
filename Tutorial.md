@@ -58,7 +58,7 @@ We can see that for each lambda function, we must define:
 * an optional cors parameter. If you deploy your APIs to be consumed by any kind of consumer (mobile, web, any) then you should activate cors
 
 All this information is going to be read by the serverless emulation to route requests to classes in local tests. Basically, we are reproducing the routing functionality of AWS API Gateway, as well as the run time environment of AWS lambda.
-> It's important to note that the serverless file must be named serverless.yml (all in uppercase). Any other name will not be recognized.
+> It's important to note that the serverless file must be named serverless.yml (all in lowercase). Any other name will not be recognized.
 
 ### The pom file
 The first part pom.xml to build this project is here:
