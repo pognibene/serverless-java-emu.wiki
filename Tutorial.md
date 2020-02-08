@@ -6,7 +6,7 @@ Our project will implement a REST API using serverless and Java. It will be base
 
 ### The serverless file
 First, we need to create a ``serverless.yml`` file. This file will contain useful information for our API, and in our case : the definition of endpoints and their mapping to Java classes.
-We won't enter in the details of the file itself - it is described on the Serverless web site. The important part for us is the ``functions`` section:
+We won't enter in the details of the file itself - it is described on the [Serverless Web site](https://serverless.com/framework/docs/). The important part for us is the ``functions`` section:
 ```yaml
 service: user-api
 
