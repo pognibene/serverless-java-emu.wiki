@@ -198,7 +198,9 @@ A test class will look like this (parts omitted for clarity):
 public class UserTest {
 
     static SlsEmulator emulator = null;
-
+```
+We declare an SlsEmulator reference here, which is going to emulate AWS API Gateway and AWS Lambda when running the tests.
+```java
     @BeforeClass
     public static void setUpClass() {
         emulator = new SlsEmulator();
@@ -209,12 +211,19 @@ public class UserTest {
         RestAssured.baseURI = endpointUrl;
         RestAssured.urlEncodingEnabled = true;
     }
+```
+We need, before starting each test class, to actually create and start the API gateway emulator. Just creating a new instance of `SlsEmulator` is enough.
+> By default, the emulator starts on port 7070. It's possible to override this value by setting the Java property `endpoint.url`, either in the `pom.xml` file, or on the command line with `-Dendpoint.url=http://localhost:my_custom_port`. This is mostly useful if you are running multiple CI builds at the same time, and want to avoid port conflicts.
 
+We also configure our http REST client library - rest assured - by picking the base URL for the endpoints. If we don't do this, we would have to write the complete URL in each test, which works, but is going to fail if we want to run the *same tests* in deployed mode - something we can happily do with SAJ.
+```java
     @AfterClass
     public static void tearDownClass() {
         emulator.stop();
     }
-
+```
+After all tests in the test class have been run, we shutdown the emulator.
+```java
     @Test
     public void should_create_user() {
 
@@ -230,5 +239,5 @@ public class UserTest {
         // in a real test you would have assertions here
         // depends if the operation returns a body or not
     }
-}
 ```
+A very simple test. Worth noting is that, even though this is a Junit test, we actually call our API using an HTTP call, so we go through all the layers, including API Gateway, Lambda, our code, and so on. However, we can still compute code coverage and fuse together the concepts of unit test and integration test. (Please see the article TBD for the underlying principles and a few thoughts on software quality).
