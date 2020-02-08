@@ -1,5 +1,5 @@
 This tutorial will guide you through the steps to get up and running quickly.
-It is based on the example code you can find in the example-serverless folder.
+It is based on the example code you can find in the [example-serverless](https://github.com/pognibene/serverless-java-emu/tree/master/example-serverless) folder.
 
 ## Project structure
 Our project will implement a REST API using serverless and Java. It will be based on Maven > 3.3.x.
