@@ -241,3 +241,57 @@ After all tests in the test class have been run, we shutdown the emulator.
     }
 ```
 A very simple test. Worth noting is that, even though this is a Junit test, we actually call our API using an HTTP call, so we go through all the layers, including API Gateway, Lambda, our code, and so on. However, we can still compute code coverage and fuse together the concepts of unit test and integration test. (Please see the article TBD for the underlying principles and a few thoughts on software quality).
+### Running tests locally
+All you need to do to test your lambda based API now is:
+```shell
+mvn test
+```
+You should see this type of output:
+```
+-------------------------------------------------------
+ T E S T S
+-------------------------------------------------------
+Running com.agileandmore.examples.handler.UserTest
+févr. 09, 2020 11:50:34 AM com.agileandmore.slsemulator.SlsEmulator <init>
+INFOS: Running API Gateway emulation on port : 7070
+févr. 09, 2020 11:50:36 AM sun.net.httpserver.ExchangeImpl sendResponseHeaders
+AVERTISSEMENT: sendResponseHeaders: rCode = 204: forcing contentLen = -1
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.72 sec
+
+Results :
+
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+```
+> You can also run tests from your IDE if you are not a fan of the command line. It's also possible to use the built-in code coverage functionality of the IDE to check how well you test your lambdas code - something which is not possible with standard integration testing, where the code to test executes in separate, remote process.
+### Running tests in deployed mode
+With SAJ, you can run the exact same tests locally (where you can also add code coverage) and with a deployed configuration. To deploy your API, you'll need first to install the serverless framework:
+```shell
+npm i serverless
+```
+Then you can deploy your service:
+```shell
+sls deploy
+```
+And finally, you can run your tests, with a twist : you need to provide the URL where your API is deployed, otherwise the API emulator is going to start on localhost:7070.
+
+One way to do this is to use a specific profile for end to end testing:
+```
+<profiles>
+        <profile>
+            <id>end-to-end-test</id>
+            <properties>
+                <endpoint.url>https://my-url/user-api</endpoint.url>
+            </properties>
+        </profile>
+</profiles>
+```
+And you would then run your tests with:
+```shell
+mvn test -P end-to-end-test
+```
+Another way is to pass a variable to your build:
+```shell
+mvn test -Dendpoint.url=https://my-url/user-api
+```
+This is more flexible if you have multiple deployments of the same API.
+> When testing with a deployed API, it's not possible to get a code coverage report, as we can't access the code running in the lambda runtime.
