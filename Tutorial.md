@@ -96,7 +96,7 @@ The first part pom.xml to build this project is here:
         <dependency>
             <groupId>com.agileandmore</groupId>
             <artifactId>com.agileandmore.slsemulator</artifactId>
-            <version>1.0</version>
+            <version>1.2</version>
             <scope>test</scope>
         </dependency>
 ```
