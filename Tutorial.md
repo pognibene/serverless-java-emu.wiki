@@ -295,3 +295,25 @@ mvn test -Dendpoint.url=https://my-url/user-api
 ```
 This is more flexible if you have multiple deployments of the same API.
 > When testing with a deployed API, it's not possible to get a code coverage report, as we can't access the code running in the lambda runtime.
+
+### Running tests with the serverless-domain-manager plugin
+The serverless domain manager plugin allows to use a fixed domain name to run APIs instead of a generated one.
+To use this plugin, additional sections must be present in your serverless.yml file:
+```yaml
+plugins:
+  - serverless-domain-manager
+custom:
+  domains:
+    prod: prod.foo.com
+    dev: dev.foo.com
+    ci: ci.foo.com
+    demo: demo.foo.com
+    preprod: foo.com
+  customDomain:
+    domainName: ${self:custom.domains.${self:provider.stage}}
+    basePath: "users"
+    stage: ${self:provider.stage}
+    createRoute53Record: true
+    endpointType: "regional"
+```
+The important part for us is the *custom.customDomain.basePath* value.
