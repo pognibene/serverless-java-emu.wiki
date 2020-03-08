@@ -316,4 +316,27 @@ custom:
     createRoute53Record: true
     endpointType: "regional"
 ```
-The important part for us is the *custom.customDomain.basePath* value.
+The important part for us is the *custom.customDomain.basePath* value. When you deploy an API with serverless, this base path is going to be appended to the base URL to reach the endpoint. When you run your API locally using the SLS emulator, the basePath (if it exists) is extracted and stored in the SlsEmulator instance.
+Typically, you will retrieve this value to set the base URL in your tests like this:
+```java
+public class UserTest {
+
+    static SlsEmulator emulator = null;
+    @BeforeClass
+    public static void setUpClass() {
+        emulator = new SlsEmulator();
+        String basePath = emulator.getBasePath();
+        String endpointUrl = System.getProperty("endpoint.url");
+        if (endpointUrl == null) {
+            endpointUrl = "http://localhost:7070";
+            if (basePath.length() > 0) {
+                endpointUrl += "/" + basePath;
+            }
+        }
+
+        RestAssured.baseURI = endpointUrl;
+        RestAssured.urlEncodingEnabled = true;
+    }
+...
+```
+For a complete example, please see this [example code](https://github.com/pognibene/serverless-java-emu/tree/master/example-serverless-domain).
